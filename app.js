@@ -13,7 +13,7 @@ const $ = (sel, el = document) => el.querySelector(sel);
 const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 
 /* ---------- 本機儲存（失敗也不影響使用） ---------- */
-const APP_VER = 'v1.025';  // 版本編號：v1.XXX，遇到 13 跳過
+const APP_VER = 'v1.026';  // 版本編號：v1.XXX，遇到 13 跳過
 const store = {
   get(k, d) { try { const v = localStorage.getItem('tb:' + k); return v == null ? d : JSON.parse(v); } catch (e) { return d; } },
   set(k, v) { try { localStorage.setItem('tb:' + k, JSON.stringify(v)); } catch (e) { } }
@@ -670,6 +670,7 @@ async function renderChapter(b, c, v) {
     <div class="chap-tools">
       <button class="btn" id="playAll" type="button">▶ 整章播放</button>
       <a class="btn ghost" href="#/b/${b}" style="text-decoration:none">選章</a>
+      <label class="vb-cont" title="點某一節的 ▶ 後，接著唸到本章結束"><input type="checkbox" id="qCont"${settings.cont ? ' checked' : ''}> 續讀 Read on</label>
     </div>
     <ol class="verses" id="verses"><li class="muted">載入中…</li></ol>
     <div class="chap-nav">
@@ -679,6 +680,7 @@ async function renderChapter(b, c, v) {
   $('#chapTitle').onclick = () => openJump({ b, c });
   $('#sbPrev').onclick = () => { const p = prevChap(b, c); if (p) location.hash = `#/c/${p[0]}/${p[1]}`; };
   $('#sbNext').onclick = () => { const n2 = nextChap(b, c); if (n2) location.hash = `#/c/${n2[0]}/${n2[1]}`; };
+  $('#qCont').onchange = e => { settings.cont = e.target.checked; saveSettings(); };
   $('#playAll').onclick = async () => {
     try { const items = await buildRange({ b, c1: c, c2: c, v1: null, v2: null, isRange: true }); player.start(items, refLabel(b, c)); }
     catch (e) { toast(e.message); }
@@ -694,14 +696,23 @@ async function renderChapter(b, c, v) {
       <button class="star${isBookmarked(b, c, n2) ? ' on' : ''}" type="button" data-v="${n2}" aria-label="書籤">${isBookmarked(b, c, n2) ? '★' : '☆'}</button>
     </li>`).join('');
   setupSelection(b, c, data);
-  $('#verses').onclick = e => {
+  $('#verses').onclick = async e => {
     if (Date.now() < sel.suppressUntil) return;
     const row = e.target.closest('.verse');
     if (sel.active) { if (row) toggleSel(+row.id.slice(1)); return; }
     const p = e.target.closest('.play'), s = e.target.closest('.star');
     if (p) {
       const vv = +p.dataset.v, cur = player.current();
-      if (cur && cur.b === b && cur.c === c && cur.v === vv && player.queue.length === 1) { player.stop(); return; }
+      if (cur && cur.b === b && cur.c === c && cur.v === vv && (player.queue.length === 1 || settings.cont)) { player.stop(); return; }
+      if (settings.cont) {
+        // 「續讀」打勾：從這一節唸到本章最後
+        try {
+          const all = await buildRange({ b, c1: c, c2: c, v1: null, v2: null, isRange: true });
+          const i = all.findIndex(x => x.v === vv);
+          player.start(i >= 0 ? all.slice(i) : [{ b, c, v: vv }], refLabel(b, c));
+        } catch (err) { toast(err.message); }
+        return;
+      }
       player.start([{ b, c, v: vv }], refLabel(b, c, vv));
     } else if (s) {
       const on = toggleBookmark(b, c, +s.dataset.v);

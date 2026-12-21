@@ -259,3 +259,8 @@ body.pk-open { overflow: hidden; }
 .seo-intro { padding: 8px 4px; } .seo-intro h1 { font-size: 20px; }
 .player-btns .pb-loop { opacity: .45; }
 .player-btns .pb-loop.on { opacity: 1; background: var(--accent); color: var(--accent-fg); }
+
+/* 讀經頁「續讀」：點某一節後接著唸到本章結束 */
+.chap-tools { align-items: center; }
+.vb-cont { display: inline-flex; align-items: center; gap: 5px; cursor: pointer; font-size: 15px; color: var(--fg); white-space: nowrap; }
+.vb-cont input { width: 18px; height: 18px; margin: 0; accent-color: var(--accent); }
