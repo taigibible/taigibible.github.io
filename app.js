@@ -13,7 +13,7 @@ const $ = (sel, el = document) => el.querySelector(sel);
 const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 
 /* ---------- 本機儲存（失敗也不影響使用） ---------- */
-const APP_VER = 'v1.026';  // 版本編號：v1.XXX，遇到 13 跳過
+const APP_VER = 'v1.027';  // 版本編號：v1.XXX，遇到 13 跳過
 const store = {
   get(k, d) { try { const v = localStorage.getItem('tb:' + k); return v == null ? d : JSON.parse(v); } catch (e) { return d; } },
   set(k, v) { try { localStorage.setItem('tb:' + k, JSON.stringify(v)); } catch (e) { } }
@@ -660,17 +660,19 @@ async function renderChapter(b, c, v) {
   store.set('last', { b, c });
   view().innerHTML = `
     <div class="subbar" id="subbar">
+     <div class="sb-row">
       <button class="sb-title" id="chapTitle" type="button" aria-label="選擇書卷、章、節">
         <span class="sb-en">${esc(BOOK_EN[b])} ${c}｜${esc(BOOK_EN_NAME[b])}</span>
         <span class="sb-zh"><h1>${esc(ab)} ${c}｜${esc(full)}</h1><span class="caret">▾</span></span>
       </button>
       <button class="sb-nav" id="sbPrev" type="button" aria-label="上一章"${prevChap(b, c) ? '' : ' disabled'}>‹</button>
       <button class="sb-nav" id="sbNext" type="button" aria-label="下一章"${nextChap(b, c) ? '' : ' disabled'}>›</button>
-    </div>
-    <div class="chap-tools">
+     </div>
+     <div class="chap-tools sb-tools">
       <button class="btn" id="playAll" type="button">▶ 整章播放</button>
       <a class="btn ghost" href="#/b/${b}" style="text-decoration:none">選章</a>
       <label class="vb-cont" title="點某一節的 ▶ 後，接著唸到本章結束"><input type="checkbox" id="qCont"${settings.cont ? ' checked' : ''}> 續讀 Read on</label>
+     </div>
     </div>
     <ol class="verses" id="verses"><li class="muted">載入中…</li></ol>
     <div class="chap-nav">
@@ -678,6 +680,7 @@ async function renderChapter(b, c, v) {
       ${nextChap(b, c) ? `<a class="btn ghost" style="text-decoration:none" href="#/c/${nextChap(b, c).join('/')}">下一章 ›</a>` : '<span></span>'}
     </div>`;
   $('#chapTitle').onclick = () => openJump({ b, c });
+  { const sbEl = $('#subbar'), setH = () => document.documentElement.style.setProperty('--sbh', sbEl.offsetHeight + 'px'); setH(); if (window.ResizeObserver) new ResizeObserver(setH).observe(sbEl); }
   $('#sbPrev').onclick = () => { const p = prevChap(b, c); if (p) location.hash = `#/c/${p[0]}/${p[1]}`; };
   $('#sbNext').onclick = () => { const n2 = nextChap(b, c); if (n2) location.hash = `#/c/${n2[0]}/${n2[1]}`; };
   $('#qCont').onchange = e => { settings.cont = e.target.checked; saveSettings(); };

@@ -220,7 +220,7 @@ body.pk-open { overflow: hidden; }
 .hb .fz { font-size: 12px; line-height: 1.25; color: var(--muted); max-width: 100%; white-space: nowrap; }
 
 /* 讀經頁：固定在上排下面的書卷列（英文／中文書名＋上一章／下一章） */
-.subbar { position: sticky; top: var(--tb, 52px); z-index: 9; display: flex; align-items: center; gap: 8px;
+.subbar { position: sticky; top: var(--tb, 52px); z-index: 9; display: flex; flex-direction: column; gap: 6px;
   margin: -16px -16px 12px; padding: 8px 16px; background: var(--card); border-bottom: 1px solid var(--line);
   box-shadow: 0 2px 6px rgba(0,0,0,.06); }
 .sb-title { flex: 1; min-width: 0; display: flex; flex-direction: column; align-items: flex-start; text-align: left;
@@ -232,7 +232,7 @@ body.pk-open { overflow: hidden; }
 .sb-nav { flex-shrink: 0; width: 38px; height: 34px; border-radius: 8px; border: 1px solid var(--accent); background: transparent;
   color: var(--accent); font-size: 20px; line-height: 1; padding: 0; }
 .sb-nav:disabled { opacity: .3; }
-.verse { scroll-margin-top: calc(var(--tb, 52px) + 70px); }
+.verse { scroll-margin-top: calc(var(--tb, 52px) + var(--sbh, 110px) + 8px); }
 
 /* 上排標題：英文在上、中文在下 */
 .brand { display: flex; flex-direction: column; line-height: 1.15; }
@@ -264,3 +264,8 @@ body.pk-open { overflow: hidden; }
 .chap-tools { align-items: center; }
 .vb-cont { display: inline-flex; align-items: center; gap: 5px; cursor: pointer; font-size: 15px; color: var(--fg); white-space: nowrap; }
 .vb-cont input { width: 18px; height: 18px; margin: 0; accent-color: var(--accent); }
+
+/* 讀經頁：整章播放／選章／續讀 跟著書卷列一起固定在上面 */
+.sb-row { display: flex; align-items: center; gap: 8px; }
+.subbar .sb-tools { margin: 0; gap: 8px; }
+.subbar .sb-tools .btn { padding: 6px 12px; font-size: 14px; }
